@@ -180,5 +180,8 @@ cython_debug/
 .cursorignore
 .cursorindexingignore
 
-# A code prototyping space
+# code prototyping space
 playground/
+
+# local data folder
+data/
