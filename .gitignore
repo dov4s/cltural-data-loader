@@ -143,9 +143,6 @@ venv.bak/
 # Rope project settings
 .ropeproject
 
-# mkdocs documentation
-/site
-
 # mypy
 .mypy_cache/
 .dmypy.json
@@ -185,3 +182,6 @@ playground/
 
 # local data folder
 data/
+
+# vscode settings
+.vscode/
