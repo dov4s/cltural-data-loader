@@ -13,6 +13,5 @@ services:
       - "127.0.0.1:${db_port}:5432"
     volumes:
       - data:/var/lib/postgresql
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
 volumes:
   data:
