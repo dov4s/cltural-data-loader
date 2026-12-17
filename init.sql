@@ -1,11 +1,11 @@
 create extension if not exists postgis;
 
-create user admin with password :'admin_password';
-create user loader with password :'loader_password';
-create user transformer with password :'transformer_password';
-create user reader with password :'reader_password';
+create user admin with password :'ADMIN_PASSWORD';
+create user loader with password :'LOADER_PASSWORD';
+create user transformer with password :'TRANSFORMER_PASSWORD';
+create user reader with password :'READER_PASSWORD';
 
-alter database :"db_name" owner to admin;
+alter database :"POSTGRES_DB" owner to admin;
 create schema raw authorization admin;
 create schema clean authorization admin;
 create schema mart authorization admin;
