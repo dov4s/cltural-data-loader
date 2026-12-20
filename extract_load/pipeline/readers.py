@@ -1,6 +1,9 @@
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 
+import requests
+import ijson
+
 class ReaderException(Exception):
     """Reader exception class. Takes attributes from failed class"""
     def __init__(self, **kwargs) -> None:
@@ -38,3 +41,47 @@ class Reader(ABC):
         Stream the source item by item
         col:value (str:str) for CSV and key:value (str:any) for JSON
         """
+
+class OverpassAPIReader(Reader):
+    """Get data from Overpass API"""
+    def __init__(
+            self,
+            batch_size: int,
+            url: str,
+            data: str,
+            headers: dict | None = None,  # basically user-agent only
+            timeout: tuple = (20, 200),
+            prefix: str = 'elements.item',
+            ) -> None:
+        super().__init__(batch_size)
+        self.data = data
+        self.url = url
+        self.headers = headers
+        self.timeout = timeout
+        self.prefix = prefix
+
+    def _read_items(self) -> Iterator[dict]:
+        try:
+            with requests.post(
+                url=self.url,
+                data={"data": self.data},  # appropriate way to send data
+                headers=self.headers,           # according to Overpass docs
+                timeout=self.timeout,
+                stream=True
+            ) as response:
+                # solution description is here:
+                # https://pypi.org/project/ijson/#user-content-faq
+                response.raise_for_status()
+                f = ijson.from_iter(response.iter_content(chunk_size=64*1024))
+                for item in ijson.items(f, self.prefix, use_float=True):
+                    yield item
+
+        except (requests.exceptions.RequestException, ijson.JSONError) as e:
+            raise ReaderException(
+                class_name=self.__class__.__name__,
+                url=self.url,
+                data=self.data,
+                user_agent=self.headers,
+                batch_size=self.batch_size,
+                prefix=self.prefix,
+            ) from e
