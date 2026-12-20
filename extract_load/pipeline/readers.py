@@ -1,3 +1,4 @@
+"""Module providing readers for pipeline"""
 import csv
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
