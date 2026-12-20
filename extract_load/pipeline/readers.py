@@ -3,17 +3,26 @@ from collections.abc import Iterator
 
 class Reader(ABC):
     """Base class for reading files or fetching API"""
-    @abstractmethod
-    def get_columns(self) -> list[str] | None:
-        """Return list of column names for a PostgreSQL table"""
+    def __init__(self, batch_size: int) -> None:
+        self.batch_size = batch_size
+        if self.batch_size <= 0:
+            raise ValueError("batch_size must be > 0")
 
-    def read(self, batch_size, **kwargs) -> Iterator[list[list[str]]] | None:
-        """Read the source in batches"""
-        batch = self._get_batch(batch_size, **kwargs)
-        while batch:
+    def read_batches(self) -> Iterator[list[dict]]:
+        """Pack streamed items into batches"""
+
+        batch = []
+        for item in self._read_items():
+            batch.append(item)
+            if len(batch) == self.batch_size:
+                yield batch
+                batch = []
+        if batch:
             yield batch
-            batch = self._get_batch(batch_size, **kwargs)
 
     @abstractmethod
-    def _get_batch(self, batch_size, **kwargs) -> list[list[str]] | None:
-        """Method to get a batch of data."""
+    def _read_items(self) -> Iterator[dict]:
+        """
+        Stream the source item by item
+        col:value (str:str) for CSV and key:value (str:any) for JSON
+        """
