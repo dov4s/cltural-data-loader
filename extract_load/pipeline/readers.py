@@ -1,3 +1,4 @@
+import csv
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 
@@ -41,6 +42,31 @@ class Reader(ABC):
         Stream the source item by item
         col:value (str:str) for CSV and key:value (str:any) for JSON
         """
+
+class CSVReader(Reader):
+    """Get data from CSV"""
+    def __init__(
+            self,
+            batch_size: int,
+            file_path: str,
+            delimiter: str = ','
+            ) -> None:
+        super().__init__(batch_size)
+        self.file_path = file_path
+        self.delimiter = delimiter
+
+    def _read_items(self) -> Iterator[dict]:
+        try:
+            with open(self.file_path, 'r', encoding='utf-8', newline='') as f:
+                for row in csv.DictReader(f, delimiter=self.delimiter):
+                    yield row
+        except (OSError, UnicodeDecodeError, csv.Error) as e:
+            raise ReaderException(
+                class_name=self.__class__.__name__,
+                file_path=self.file_path,
+                batch_size=self.batch_size,
+                delimiter=self.delimiter,
+            ) from e
 
 class JSONReader(Reader):
     """Get data from JSON"""
