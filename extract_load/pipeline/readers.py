@@ -123,7 +123,11 @@ class OverpassAPIReader(Reader):
                 for item in ijson.items(f, self.prefix, use_float=True):
                     yield item
 
-        except (requests.exceptions.RequestException, ijson.JSONError) as e:
+        except (
+            requests.exceptions.RequestException,
+            UnicodeDecodeError,
+            ijson.JSONError
+            ) as e:
             raise ReaderException(
                 class_name=self.__class__.__name__,
                 url=self.url,
