@@ -40,7 +40,7 @@ class Reader(ABC):
     @abstractmethod
     def _read_items(self) -> Iterator[dict]:
         """
-        Stream the source item by item
+        Stream the source row by row (CSV) or item by item (JSON)
         col:value (str:str) for CSV and key:value (str:any) for JSON
         """
 
@@ -112,7 +112,7 @@ class OverpassAPIReader(Reader):
             with requests.post(
                 url=self.url,
                 data={"data": self.data},  # appropriate way to send data
-                headers=self.headers,           # according to Overpass docs
+                headers=self.headers,      # according to Overpass docs
                 timeout=self.timeout,
                 stream=True
             ) as response:
