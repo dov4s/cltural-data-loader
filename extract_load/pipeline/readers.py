@@ -42,6 +42,26 @@ class Reader(ABC):
         col:value (str:str) for CSV and key:value (str:any) for JSON
         """
 
+class JSONReader(Reader):
+    """Get data from JSON"""
+    def __init__(self, batch_size: int, file_path: str, prefix: str) -> None:
+        super().__init__(batch_size)
+        self.file_path = file_path
+        self.prefix = prefix
+
+    def _read_items(self) -> Iterator[dict]:
+        try:
+            with open(self.file_path, 'rb') as f:
+                for item in ijson.items(f, self.prefix, use_float=True):
+                    yield item
+        except (OSError, UnicodeDecodeError, ijson.JSONError) as e:
+            raise ReaderException(
+                class_name=self.__class__.__name__,
+                file_path=self.file_path,
+                batch_size=self.batch_size,
+                prefix=self.prefix,
+            ) from e
+
 class OverpassAPIReader(Reader):
     """Get data from Overpass API"""
     def __init__(
