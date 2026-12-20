@@ -1,6 +1,18 @@
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 
+class ReaderException(Exception):
+    """Reader exception class. Takes attributes from failed class"""
+    def __init__(self, **kwargs) -> None:
+        self.attributes = kwargs  # failed class attributes
+
+    def __str__(self) -> str:
+        """Return class name and attributes"""
+        return '\n'.join(
+            f'{key}={value}'
+            for key, value in self.attributes.items()
+            )
+
 class Reader(ABC):
     """Base class for reading files or fetching API"""
     def __init__(self, batch_size: int) -> None:
