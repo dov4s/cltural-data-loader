@@ -56,10 +56,10 @@ class CSVReader(Reader):
         self.file_path = file_path
         self.delimiter = delimiter
 
-    def _read_items(self) -> Iterator[dict]:
+    def _read_items(self) -> Iterator[list[str]]:
         try:
             with open(self.file_path, 'r', encoding='utf-8', newline='') as f:
-                for row in csv.DictReader(f, delimiter=self.delimiter):
+                for row in csv.reader(f, delimiter=self.delimiter):
                     yield row
         except (OSError, UnicodeDecodeError, csv.Error) as e:
             raise ReaderException(
