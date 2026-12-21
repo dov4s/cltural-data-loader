@@ -40,34 +40,8 @@ class Reader(ABC):
     @abstractmethod
     def _read_items(self) -> Iterator[dict]:
         """
-        Stream the source row by row (CSV) or item by item (JSON)
-        col:value (str:str) for CSV and key:value (str:any) for JSON
+        Stream the source item by item
         """
-
-class CSVReader(Reader):
-    """Get data from CSV"""
-    def __init__(
-            self,
-            batch_size: int,
-            file_path: str,
-            delimiter: str = ','
-            ) -> None:
-        super().__init__(batch_size)
-        self.file_path = file_path
-        self.delimiter = delimiter
-
-    def _read_items(self) -> Iterator[list[str]]:
-        try:
-            with open(self.file_path, 'r', encoding='utf-8', newline='') as f:
-                for row in csv.reader(f, delimiter=self.delimiter):
-                    yield row
-        except (OSError, UnicodeDecodeError, csv.Error) as e:
-            raise ReaderException(
-                class_name=self.__class__.__name__,
-                file_path=self.file_path,
-                batch_size=self.batch_size,
-                delimiter=self.delimiter,
-            ) from e
 
 class JSONReader(Reader):
     """Get data from JSON"""
