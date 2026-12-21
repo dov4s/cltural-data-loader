@@ -18,7 +18,7 @@ class ReaderException(Exception):
             for key, value in self.attributes.items()
             )
 
-class Reader(ABC):
+class JSONReader(ABC):
     """Base class for reading files or fetching API"""
     def __init__(self, batch_size: int) -> None:
         self.batch_size = batch_size
@@ -43,7 +43,7 @@ class Reader(ABC):
         Stream the source item by item
         """
 
-class JSONReader(Reader):
+class JSONFileReader(JSONReader):
     """Get data from JSON"""
     def __init__(self, batch_size: int, file_path: str, prefix: str) -> None:
         super().__init__(batch_size)
@@ -63,7 +63,7 @@ class JSONReader(Reader):
                 prefix=self.prefix,
             ) from e
 
-class OverpassAPIReader(Reader):
+class OverpassAPIReader(JSONReader):
     """Get data from Overpass API"""
     def __init__(
             self,
