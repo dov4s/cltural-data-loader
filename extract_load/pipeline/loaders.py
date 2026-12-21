@@ -18,6 +18,7 @@ class LoaderException(Exception):
             )
 
 class Loader(ABC):
+    """Base class for loaders"""
     def __init__(self, schema: str, table: str) -> None:
         self.schema = schema
         self.table = table
@@ -25,6 +26,70 @@ class Loader(ABC):
     @abstractmethod
     def load(self, conninfo: str):
         """Load data to database"""
+
+class CSVFileLoader(Loader):
+    """Load CSV directly from file"""
+    def __init__(
+            self,
+            schema: str,
+            table: str,
+            file_path: str,
+            delimiter: str = ',',
+            ) -> None:
+        super().__init__(schema, table)
+        self.delimiter = delimiter
+        self.file_path = file_path
+
+    def load(self, conninfo: str) -> None:
+        try:
+            with open(self.file_path, 'r', encoding='utf-8', newline='') as f:
+                cols = next(csv.reader(f, delimiter=self.delimiter))
+        except (OSError, UnicodeDecodeError, csv.Error) as e:
+            raise LoaderException(
+                'Failed to read csv',
+                file_path=self.file_path,
+                ) from e
+
+        create_table_cols = sql.SQL(', ').join([  # col + type (text)
+            sql.SQL('{col} text').format(col=sql.Identifier(col))
+            for col in cols
+        ])
+        copy_cols = sql.SQL(', ').join([sql.Identifier(col) for col in cols])
+
+        table_query = sql.SQL("""
+            create table if not exists {table} ({create_table_cols})
+            """).format(
+                table=sql.Identifier(self.schema, self.table),
+                create_table_cols=create_table_cols,
+                )
+        load_query = sql.SQL("""
+            copy {table} ({copy_cols}) from stdin
+            with (format csv, header true, delimeter {delimiter})
+            """).format(
+                table=sql.Identifier(self.schema, self.table),
+                copy_cols=copy_cols,
+                delimiter=self.delimiter,
+                )
+
+        try:
+            with psycopg.connect(conninfo=conninfo) as conn:
+                with conn.transaction():
+                    with conn.cursor() as cur:
+                        cur.execute(table_query)
+                        with cur.copy(load_query) as copy:
+                            with open(self.file_path, 'r') as f:
+                                for line in f:
+                                    copy.write(line)
+        except psycopg.errors.Error as e:
+            raise LoaderException(
+                'Failed to load CSV',
+                file_path=self.file_path
+                ) from e
+        except OSError as e:
+            raise LoaderException(
+                'Failed to read CSV',
+                file_path=self.file_path
+            ) from e
 
 class JSONBLoader:
     """"""
