@@ -1,3 +1,4 @@
+name: postgis
 services:
   db:
     image: postgis/postgis:18-3.7
