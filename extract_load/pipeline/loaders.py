@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+import csv
 from abc import ABC, abstractmethod
 
 import psycopg
