@@ -7,12 +7,12 @@ import requests
 import ijson
 
 class ReaderException(Exception):
-    """Reader exception class. Takes attributes from failed class"""
+    """Reader exception class. Takes attributes from failed reader"""
     def __init__(self, **kwargs) -> None:
         self.attributes = kwargs  # failed class attributes
 
     def __str__(self) -> str:
-        """Return class name and attributes"""
+        """Return kwargs (class name and attributes)"""
         return '\n'.join(
             f'{key}={value}'
             for key, value in self.attributes.items()
