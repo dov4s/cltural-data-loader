@@ -41,7 +41,12 @@ class CSVFileLoader(Loader):
         self.delimiter = delimiter
         self.file_path = file_path
 
-    def load(self, conninfo: str) -> None:
+    def _generate_sql(self) -> tuple[sql.Composed, sql.Composed]:
+        """
+        Read first row and generate sql queries: 
+            - to create table with the file cols
+            - to copy data into that table
+        """
         try:
             with open(self.file_path, 'r', encoding='utf-8', newline='') as f:
                 cols = next(csv.reader(f, delimiter=self.delimiter))
@@ -72,6 +77,11 @@ class CSVFileLoader(Loader):
                 delimiter=self.delimiter,
                 )
 
+        return table_query, load_query
+        
+    def load(self, conninfo: str) -> None:
+        table_query, load_query = self._generate_sql()
+        
         try:
             with psycopg.connect(conninfo=conninfo) as conn:
                 with conn.transaction():
