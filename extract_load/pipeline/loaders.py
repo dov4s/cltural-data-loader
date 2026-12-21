@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from abc import ABC, abstractmethod
 
 import psycopg
 from psycopg import sql
@@ -15,6 +16,15 @@ class LoaderException(Exception):
             f'{key}={value}'
             for key, value in self.attributes.items()
             )
+
+class Loader(ABC):
+    def __init__(self, schema: str, table: str) -> None:
+        self.schema = schema
+        self.table = table
+
+    @abstractmethod
+    def load(self, conninfo: str):
+        """Load data to database"""
 
 class JSONBLoader:
     """"""
