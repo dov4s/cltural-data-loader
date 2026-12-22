@@ -103,39 +103,41 @@ class CSVFileLoader(Loader):
                 file_path=self.file_path
             ) from e
 
-class JSONBLoader:
-    """"""
+class JSONLoader(Loader):
+    """Load data from a JSONReader"""
     def __init__(
             self,
             schema: str,
             table: str,
+            json_reader: JSONReader
             ) -> None:
-        self.schema = schema
-        self.table = table
+        super().__init__(schema, table)
+        self.json_reader = json_reader
 
-    def load(
-        self,
-        batches: Iterator[list[dict]],
-        conninfo: str,
-        ):
-        """loads all batches into the database"""
+    def _generate_sql(self) -> tuple[sql.Composed, sql.Composed]:
         table_query = sql.SQL("""
             create table if not exists {table} (
                 data jsonb
             )
             """).format(table=sql.Identifier(self.schema, self.table))
 
-        load_query = sql.SQL("""
+        copy_query = sql.SQL("""
             copy {table} (data) from stdin
             """).format(table=sql.Identifier(self.schema, self.table))
+
+        return table_query, copy_query
+
+    def load(self, conninfo: str) -> None:
+        """load batches from reader into the database"""
+        table_query, copy_query = self._generate_sql()
 
         try:
             with psycopg.connect(conninfo=conninfo) as conn:
                 with conn.transaction():
                     with conn.cursor() as cur:
                         cur.execute(table_query)
-                        with cur.copy(load_query) as copy:
-                            for batch in batches:
+                        with cur.copy(copy_query) as copy:
+                            for batch in self.json_reader.read_batches():
                                 for item in batch:
                                     copy.write_row([Jsonb(item)])
         except psycopg.errors.Error as e:
