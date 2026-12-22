@@ -23,6 +23,20 @@ class LoaderException(Exception):
             for key, value in self.attributes.items()
             )
 
+class Loader(ABC):
+    """Base class for loaders"""
+    def __init__(self, schema: str, table: str) -> None:
+        self.schema = schema  # always raw
+        self.table = table  # source name from config
+
+    @abstractmethod
+    def _generate_sql(self)  -> tuple[sql.Composed, sql.Composed]:
+        """Generate create table and copy data sql queries"""
+
+    @abstractmethod
+    def load(self, conninfo: str) -> None:
+        """Load data into postgres"""
+
 class DataTracker:
     """Track what's loaded"""
     def __init__(
@@ -59,20 +73,6 @@ class DataTracker:
 
         with open(self.tracker_config_path, 'w', encoding='utf-8') as f:
             yaml.dump(data, f)
-
-class Loader(ABC):
-    """Base class for loaders"""
-    def __init__(self, schema: str, table: str) -> None:
-        self.schema = schema  # always raw
-        self.table = table  # source name from config
-
-    @abstractmethod
-    def _generate_sql(self)  -> tuple[sql.Composed, sql.Composed]:
-        """Generate create table and copy data sql queries"""
-
-    @abstractmethod
-    def load(self, conninfo: str) -> None:
-        """Load data into postgres"""
 
 class CSVFileLoader(Loader):
     """Load CSV directly from file"""
