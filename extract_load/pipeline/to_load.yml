@@ -1,0 +1,23 @@
+moscow_cultural_buildings:
+  loader: json_loader
+  reader: overpass_api
+  url: https://overpass-api.de/api/interpreter
+  headers:
+    User-Agent: CulturalDataLoader/0.1
+  prefix: 'elements.item'
+  batch_size: 1000
+  data: |-
+    [out:json][timeout:300];
+    area["name"="Москва"]["boundary"="administrative"]["admin_level"="4"]->.searchArea;
+    (
+      nwr["heritage"](area.searchArea);
+      nwr["heritage:operator"](area.searchArea);
+      nwr["historic"]["building"](area.searchArea);
+      nwr["historic"~"^(monument|memorial|castle|manor|palace|ruins|archaeological_site|fort|city_gate|church|cathedral|monastery)$"](area.searchArea);
+      nwr["tourism"~"^(museum|gallery)$"](area.searchArea);
+      nwr["amenity"~"^(arts_centre|theatre)$"](area.searchArea);
+      nwr["building"~"^(cathedral|chapel|church|monastery|mosque|synagogue|temple|shrine|castle|palace|triumphal_arch)$"](area.searchArea);
+    )->.targets;
+    .targets out body;
+    >;
+    out skel qt;
