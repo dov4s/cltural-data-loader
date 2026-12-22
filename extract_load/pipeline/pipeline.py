@@ -129,7 +129,7 @@ def main() -> None:
     tracker = DataTracker('data_tracker.yml')
 
     source_input = input(
-        'Названия источников из конфига через пробел или Enter для всех: '
+        'Названия источников из конфига через пробел: '
         ).strip()
 
     if source_input:
