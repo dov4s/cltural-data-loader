@@ -1,5 +1,6 @@
 """Main module to run pipeline"""
 import os
+import yaml
 from dotenv import load_dotenv
 
 import readers
