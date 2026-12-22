@@ -81,6 +81,8 @@ class OverpassAPIReader(JSONReader):
         self.prefix = prefix
 
     def _read_items(self) -> Iterator[dict]:
+        response_text = None
+        status_code = None
         try:
             with requests.post(
                 url=self.url,
@@ -91,21 +93,25 @@ class OverpassAPIReader(JSONReader):
             ) as response:
                 # solution description is here:
                 # https://pypi.org/project/ijson/#user-content-faq
-                response.raise_for_status()
+                status_code = response.status_code
+                if not response.ok:
+                    response_text = response.text[:2000]
+                    response.raise_for_status()
+
                 f = ijson.from_iter(response.iter_content(chunk_size=64*1024))
                 for item in ijson.items(f, self.prefix, use_float=True):
                     yield item
-
         except (
             requests.exceptions.RequestException,
             UnicodeDecodeError,
             ijson.JSONError
             ) as e:
             raise ReaderException(
-                class_name=self.__class__.__name__,
+                'Failed to get or read response',
                 url=self.url,
                 data=self.data,
                 user_agent=self.headers,
-                batch_size=self.batch_size,
                 prefix=self.prefix,
+                status_code=status_code,
+                response=response_text,
             ) from e
