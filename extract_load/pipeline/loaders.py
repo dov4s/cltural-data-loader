@@ -49,11 +49,6 @@ class CSVFileLoader(Loader):
         self.file_path = file_path
 
     def _generate_sql(self) -> tuple[sql.Composed, sql.Composed]:
-        """
-        Read first row and generate sql queries: 
-            - to create table with the file cols
-            - to copy data into that table
-        """
         try:
             with open(self.file_path, 'r', encoding='utf-8', newline='') as f:
                 cols = next(csv.reader(f, delimiter=self.delimiter))
