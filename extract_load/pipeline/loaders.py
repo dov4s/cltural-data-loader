@@ -50,6 +50,7 @@ class DataTracker:
         return is_loaded
 
     def add_data_to_tracker_config(self, table: str):
+        """Add table name and date to tracker config if loaded"""
         data = self.load_data_tracker_config()
         data[table] = str(datetime.now())
 
