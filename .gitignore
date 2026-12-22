@@ -185,3 +185,5 @@ data/
 
 # vscode settings
 .vscode/
+
+data_tracker.yml
