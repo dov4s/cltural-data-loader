@@ -123,13 +123,13 @@ def generate_loader(
 
 def main() -> None:
     """Generate loader and reader based on config and run pipeline"""
-    config = read_config('to_load.yml')
+    config = read_config('config.yml')
     conninfo = generate_conninfo()
 
     tracker = DataTracker('data_tracker.yml')
 
     source_input = input(
-        'Введите источники из конфига через пробел или Enter (запуск по всем): '
+        'Названия источников из конфига через пробел или Enter для всех: '
         ).strip()
 
     if source_input:
