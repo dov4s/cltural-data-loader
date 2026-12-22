@@ -1,5 +1,6 @@
 """Module providing loaders for pipeline"""
 import csv
+import time
 from abc import ABC, abstractmethod
 
 import psycopg
@@ -7,6 +8,20 @@ from psycopg import sql
 from psycopg.types.json import Jsonb
 
 from readers import JSONReader
+
+def measure_executuion_time(func):
+    """Print execution time of a function"""
+    def inner(*args, **kwargs):
+        start = time.time()
+        print(f'Started: {func.__qualname__}')
+
+        result = func(*args, **kwargs)
+
+        print(f'Finished: {func.__qualname__} ({time.time() - start:.2f} s)')
+        return result
+
+    return inner
+
 
 class LoaderException(Exception):
     """Loader exception class. Takes attributes from failed loader"""
@@ -81,6 +96,7 @@ class CSVFileLoader(Loader):
 
         return table_query, copy_query
 
+    @measure_executuion_time
     def load(self, conninfo: str) -> None:
         table_query, copy_query = self._generate_sql()
         try:
@@ -127,6 +143,7 @@ class JSONLoader(Loader):
 
         return table_query, copy_query
 
+    @measure_executuion_time
     def load(self, conninfo: str) -> None:
         """load batches from reader into the database"""
         table_query, copy_query = self._generate_sql()
