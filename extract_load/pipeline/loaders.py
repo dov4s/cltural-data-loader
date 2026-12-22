@@ -1,14 +1,13 @@
 """Module providing loaders for pipeline"""
 import csv
 from abc import ABC, abstractmethod
+from datetime import datetime
 
 import psycopg
 from psycopg import sql
 from psycopg.types.json import Jsonb
 
 import yaml
-from datetime import datetime
-
 from readers import JSONReader
 
 class LoaderException(Exception):
