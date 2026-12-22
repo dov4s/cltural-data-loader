@@ -1,5 +1,7 @@
 """Main module to run pipeline"""
 import os
+from datetime import datetime
+
 import yaml
 from dotenv import load_dotenv
 
@@ -14,6 +16,41 @@ class PipelineException(Exception):
     def __str__(self) -> str:
         """Return exception message"""
         return self.message
+
+class DataTracker:
+    """Track what's loaded"""
+    def __init__(
+            self,
+            tracker_config_path: str,
+            ) -> None:
+        self.tracker_config_path = tracker_config_path
+
+    def load_data_tracker_config(self) -> dict[str, str]:
+        """Load data tracker file"""
+        try:
+            with open(self.tracker_config_path, 'r', encoding='utf-8') as f:
+                tracker_config = yaml.load(f, yaml.CLoader)
+                if not tracker_config:
+                    return {}
+                return tracker_config
+
+        except FileNotFoundError as e:
+            raise PipelineException('Data tracker not found') from e
+
+    def __contains__(self, table: str) -> bool:
+        """Check if the table is already loaded"""
+        is_loaded = table in self.load_data_tracker_config()
+
+        return is_loaded
+
+    def add_data_to_tracker_config(self, table: str):
+        """Add table name and date to tracker config if loaded"""
+        data = self.load_data_tracker_config()
+        data[table] = str(datetime.now())
+
+        with open(self.tracker_config_path, 'w', encoding='utf-8') as f:
+            yaml.dump(data, f)
+
 
 def read_config(path: str) -> dict:
     """Read config file"""
@@ -89,6 +126,8 @@ def main() -> None:
     config = read_config('to_load.yml')
     conninfo = generate_conninfo()
 
+    tracker = DataTracker('data_tracker.yml')
+
     source_input = input(
         'Введите источники из конфига через пробел или Enter (запуск по всем): '
         ).strip()
@@ -111,6 +150,7 @@ def main() -> None:
             )
 
         loader.load(conninfo)
+        tracker.add_data_to_tracker_config(source)
 
 if __name__ == '__main__':
     main()

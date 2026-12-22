@@ -1,13 +1,11 @@
 """Module providing loaders for pipeline"""
 import csv
 from abc import ABC, abstractmethod
-from datetime import datetime
 
 import psycopg
 from psycopg import sql
 from psycopg.types.json import Jsonb
 
-import yaml
 from readers import JSONReader
 
 class LoaderException(Exception):
@@ -36,43 +34,6 @@ class Loader(ABC):
     @abstractmethod
     def load(self, conninfo: str) -> None:
         """Load data into postgres"""
-
-class DataTracker:
-    """Track what's loaded"""
-    def __init__(
-            self,
-            tracker_config_path: str,
-            ) -> None:
-        self.tracker_config_path = tracker_config_path
-
-    def load_data_tracker_config(self) -> dict[str, str]:
-        """Load data tracker file"""
-        try:
-            with open(self.tracker_config_path, 'r', encoding='utf-8') as f:
-                tracker_config = yaml.load(f, yaml.CLoader)
-                if not tracker_config:
-                    return {}
-                return tracker_config
-
-        except FileNotFoundError as e:
-            raise LoaderException(
-                'Data tracker not found',
-                tracker_config_path=self.tracker_config_path,
-                ) from e
-
-    def __contains__(self, table: str) -> bool:
-        """Check if the table is already loaded"""
-        is_loaded = table in self.load_data_tracker_config()
-
-        return is_loaded
-
-    def add_data_to_tracker_config(self, table: str):
-        """Add table name and date to tracker config if loaded"""
-        data = self.load_data_tracker_config()
-        data[table] = str(datetime.now())
-
-        with open(self.tracker_config_path, 'w', encoding='utf-8') as f:
-            yaml.dump(data, f)
 
 class CSVFileLoader(Loader):
     """Load CSV directly from file"""
