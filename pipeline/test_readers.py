@@ -37,3 +37,19 @@ class TestJSONFileReader(unittest.TestCase):
 
         self.assertEqual(batches, expected_batches)
 
+    def test_invalid_batch_size_raises_value_error(self) -> None:
+        self.assertRaises(
+            ValueError,
+            JSONFileReader,
+            batch_size=0,
+            file_path='data/tests/fake_data.json',
+            prefix='elements.item',
+            )
+
+        self.assertRaises(
+            ValueError,
+            JSONFileReader,
+            batch_size=-1,
+            file_path='data/tests/fake_data.json',
+            prefix='elements.item',
+        )
