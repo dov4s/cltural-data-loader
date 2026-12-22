@@ -10,12 +10,13 @@ from readers import JSONReader
 
 class LoaderException(Exception):
     """Loader exception class. Takes attributes from failed loader"""
-    def __init__(self, **kwargs) -> None:
-        self.attributes = kwargs  # failed class attributes
+    def __init__(self, message: str, **kwargs) -> None:
+        self.message = message
+        self.attributes = kwargs  # any passed variables
 
     def __str__(self) -> str:
-        """Return kwargs (class name and attributes)"""
-        return '\n'.join(
+        """Return exception message and any other variables"""
+        return self.message + '\n' + '\n'.join(
             f'{key}={value}'
             for key, value in self.attributes.items()
             )
@@ -140,8 +141,4 @@ class JSONBLoader:
                                 for item in batch:
                                     copy.write_row([Jsonb(item)])
         except psycopg.errors.Error as e:
-            raise LoaderException(
-                class_name=self.__class__.__name__,
-                schema=self.schema,
-                table=self.table,
-                ) from e
+            raise LoaderException('Failed to load JSONB') from e
