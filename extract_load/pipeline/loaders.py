@@ -28,8 +28,12 @@ class Loader(ABC):
         self.table = table
 
     @abstractmethod
-    def load(self, conninfo: str):
-        """Load data to database"""
+    def _generate_sql(self)  -> tuple[sql.Composed, sql.Composed]:
+        """Generate create table and copy data sql queries"""
+
+    @abstractmethod
+    def load(self, conninfo: str) -> None:
+        """Load data into postgres"""
 
 class CSVFileLoader(Loader):
     """Load CSV directly from file"""
