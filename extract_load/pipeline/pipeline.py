@@ -1,3 +1,4 @@
+"""Main module to run pipeline"""
 import os
 from dotenv import load_dotenv
 
