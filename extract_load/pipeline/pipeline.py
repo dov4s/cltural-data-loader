@@ -5,15 +5,7 @@ from dotenv import load_dotenv
 import readers
 import loaders
 
-def run_pipeline(
-        reader: readers.Reader,
-        loader: loaders.JSONBLoader,
-        conninfo: str,
-        ) -> None:
-    batches = reader.read_batches()
-    loader.load(batches, conninfo)
 
-def main() -> None:
     load_dotenv()
 
     user = "loader"
@@ -29,13 +21,31 @@ def main() -> None:
         file_path=r'data/test.json',
         prefix='files.item',
     )
+def main() -> None:
+    """Generate loader and reader based on config and run pipeline"""
+    config = read_config('to_load.yml')
+    conninfo = generate_conninfo()
 
-    loader = loaders.JSONBLoader(
-        schema='raw',
-        table='test_1',
-    )
+    source_input = input(
+        'Введите источники из конфига через пробел или Enter (запуск по всем): '
+        ).strip()
 
-    run_pipeline(reader, loader, conninfo)
+    if source_input:
+        sources = source_input.split()
+    else:
+        sources = config.keys()
+
+    for source in sources:
+        if source not in config:
+            raise ValueError(f'There is no such source: {source}')
+
+        loader = generate_loader(
+            source_config=config[source],
+            table_name=source,
+            schema='raw'
+            )
+
+        loader.load(conninfo)
 
 if __name__ == '__main__':
     main()
