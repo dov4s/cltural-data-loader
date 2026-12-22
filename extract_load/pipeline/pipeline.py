@@ -11,6 +11,9 @@ def read_config(path: str) -> dict:
         config = yaml.load(f, yaml.CLoader)
 
     return config
+
+def generate_conninfo() -> str:
+    """Read .env and generate conninfo for loader"""
     load_dotenv()
 
     user = "loader"
@@ -21,11 +24,7 @@ def read_config(path: str) -> dict:
 
     conninfo = f"postgresql://{user}:{password}@{host}:{port}/{db}"
 
-    reader = readers.JSONReader(
-        batch_size=1000,
-        file_path=r'data/test.json',
-        prefix='files.item',
-    )
+    return conninfo
 def main() -> None:
     """Generate loader and reader based on config and run pipeline"""
     config = read_config('to_load.yml')
