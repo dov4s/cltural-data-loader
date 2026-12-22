@@ -1,10 +1,12 @@
-from collections.abc import Iterator
+"""Module providing loaders for pipeline"""
 import csv
 from abc import ABC, abstractmethod
 
 import psycopg
 from psycopg import sql
 from psycopg.types.json import Jsonb
+
+from readers import JSONReader
 
 class LoaderException(Exception):
     """Loader exception class. Takes attributes from failed loader"""
