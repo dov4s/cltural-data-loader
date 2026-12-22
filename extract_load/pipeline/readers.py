@@ -7,12 +7,13 @@ lazy import ijson
 
 class ReaderException(Exception):
     """Reader exception class. Takes attributes from failed reader"""
-    def __init__(self, **kwargs) -> None:
-        self.attributes = kwargs  # failed class attributes
+    def __init__(self, message: str, **kwargs) -> None:
+        self.message = message
+        self.attributes = kwargs
 
     def __str__(self) -> str:
-        """Return kwargs (class name and attributes)"""
-        return '\n'.join(
+        """Return exception message and any other variables"""
+        return self.message + '\n' + '\n'.join(
             f'{key}={value}'
             for key, value in self.attributes.items()
             )
@@ -56,9 +57,8 @@ class JSONFileReader(JSONReader):
                     yield item
         except (OSError, UnicodeDecodeError, ijson.JSONError) as e:
             raise ReaderException(
-                class_name=self.__class__.__name__,
+                'Failed to read file',
                 file_path=self.file_path,
-                batch_size=self.batch_size,
                 prefix=self.prefix,
             ) from e
 
