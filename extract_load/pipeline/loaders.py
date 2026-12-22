@@ -72,7 +72,7 @@ class CSVFileLoader(Loader):
                 )
         load_query = sql.SQL("""
             copy {table} ({copy_cols}) from stdin
-            with (format csv, header true, delimeter {delimiter})
+            with (format csv, header true, delimiter {delimiter})
             """).format(
                 table=sql.Identifier(self.schema, self.table),
                 copy_cols=copy_cols,
