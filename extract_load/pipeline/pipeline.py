@@ -5,7 +5,12 @@ from dotenv import load_dotenv
 import readers
 import loaders
 
+def read_config(path: str) -> dict:
+    """Read config file"""
+    with open(path, "r", encoding='utf-8') as f:
+        config = yaml.load(f, yaml.CLoader)
 
+    return config
     load_dotenv()
 
     user = "loader"
