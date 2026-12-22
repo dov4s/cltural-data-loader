@@ -25,6 +25,55 @@ def generate_conninfo() -> str:
     conninfo = f"postgresql://{user}:{password}@{host}:{port}/{db}"
 
     return conninfo
+
+def generate_json_reader(source_config: dict) -> readers.JSONReader:
+    """Generate reader based on config"""
+    reader = source_config['reader']
+
+    if reader == 'overpass_api':
+        return readers.OverpassAPIReader(
+            batch_size=source_config['batch_size'],
+            url=source_config['url'],
+            data=source_config['data'],
+            headers=source_config['headers'],
+            prefix=source_config['prefix'],
+        )
+
+    if reader == 'json_file':
+        return readers.JSONFileReader(
+            batch_size=source_config['batch_size'],
+            file_path=source_config['file_path'],
+            prefix=source_config['prefix'],
+        )
+
+    raise ValueError(f'There is no such reader: {reader}')
+
+def generate_loader(
+        source_config: dict,
+        table_name: str,
+        schema: str = 'raw',
+        ) -> loaders.Loader:
+    """Generate loader based on config"""
+    loader = source_config['loader']
+
+    if loader == 'json_loader':
+        reader = generate_json_reader(source_config)
+        return loaders.JSONLoader(
+            json_reader=reader,
+            schema=schema,
+            table=table_name,
+        )
+
+    if loader == 'csv_loader':
+        return loaders.CSVFileLoader(
+            file_path=source_config['file_path'],
+            schema=schema,
+            table=table_name,
+            delimiter=source_config['delimiter'],
+        )
+
+    raise ValueError(f'There is no such loader: {loader}')
+
 def main() -> None:
     """Generate loader and reader based on config and run pipeline"""
     config = read_config('to_load.yml')
