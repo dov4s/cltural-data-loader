@@ -6,6 +6,9 @@ import psycopg
 from psycopg import sql
 from psycopg.types.json import Jsonb
 
+import yaml
+from datetime import datetime
+
 from readers import JSONReader
 
 class LoaderException(Exception):
@@ -20,6 +23,38 @@ class LoaderException(Exception):
             f'{key}={value}'
             for key, value in self.attributes.items()
             )
+
+class DataTracker:
+    """Track what's loaded"""
+    def __init__(
+            self,
+            tracker_config_path: str,
+            ) -> None:
+        self.tracker_config_path = tracker_config_path
+
+    def load_data_tracker_config(self) -> dict[str, str]:
+        """Load data tracker file"""
+        try:
+            with open(self.tracker_config_path, 'r', encoding='utf-8') as f:
+                return yaml.load(f, yaml.CLoader)
+        except FileNotFoundError as e:
+            raise LoaderException(
+                'Data tracker not found',
+                tracker_config_path=self.tracker_config_path,
+                ) from e
+
+    def __contains__(self, table: str) -> bool:
+        """Check if the table is already loaded"""
+        is_loaded = table in self.load_data_tracker_config()
+
+        return is_loaded
+
+    def add_data_to_tracker_config(self, table: str):
+        data = self.load_data_tracker_config()
+        data[table] = str(datetime.now())
+
+        with open(self.tracker_config_path, 'w', encoding='utf-8') as f:
+            yaml.dump(data, f)
 
 class Loader(ABC):
     """Base class for loaders"""
