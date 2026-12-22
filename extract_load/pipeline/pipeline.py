@@ -6,6 +6,15 @@ from dotenv import load_dotenv
 import readers
 import loaders
 
+class PipelineException(Exception):
+    """Pipeline exception class"""
+    def __init__(self, message: str) -> None:
+        self.message = message
+
+    def __str__(self) -> str:
+        """Return exception message"""
+        return self.message
+
 def read_config(path: str) -> dict:
     """Read config file"""
     with open(path, "r", encoding='utf-8') as f:
@@ -47,7 +56,7 @@ def generate_json_reader(source_config: dict) -> readers.JSONReader:
             prefix=source_config['prefix'],
         )
 
-    raise ValueError(f'There is no such reader: {reader}')
+    raise PipelineException(f'There is no such reader: {reader}')
 
 def generate_loader(
         source_config: dict,
@@ -73,7 +82,7 @@ def generate_loader(
             delimiter=source_config['delimiter'],
         )
 
-    raise ValueError(f'There is no such loader: {loader}')
+    raise PipelineException(f'There is no such loader: {loader}')
 
 def main() -> None:
     """Generate loader and reader based on config and run pipeline"""
@@ -91,8 +100,10 @@ def main() -> None:
 
     for source in sources:
         if source not in config:
-            raise ValueError(f'There is no such source: {source}')
-
+            raise PipelineException(f'There is no such source: {source}')
+        if source in tracker:  # overloading
+            raise PipelineException(f'The source was already loaded: {source}')
+        
         loader = generate_loader(
             source_config=config[source],
             table_name=source,
