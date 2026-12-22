@@ -35,7 +35,11 @@ class DataTracker:
         """Load data tracker file"""
         try:
             with open(self.tracker_config_path, 'r', encoding='utf-8') as f:
-                return yaml.load(f, yaml.CLoader)
+                tracker_config = yaml.load(f, yaml.CLoader)
+                if not tracker_config:
+                    return {}
+                return tracker_config
+
         except FileNotFoundError as e:
             raise LoaderException(
                 'Data tracker not found',
