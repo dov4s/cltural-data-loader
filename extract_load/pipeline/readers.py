@@ -2,8 +2,8 @@
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 
-import requests
-import ijson
+lazy import requests
+lazy import ijson
 
 class ReaderException(Exception):
     """Reader exception class. Takes attributes from failed reader"""
