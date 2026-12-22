@@ -1,4 +1,16 @@
-moscow_cultural_buildings:
+cultural_events:
+  loader: json_loader
+  reader: json_file
+  file_path: test_data/cultural_events_1.json
+  prefix: 'item'
+  batch_size: 1000
+
+museums_and_galleries:
+  loader: csv_loader
+  file_path: test_data/museums_and_galleries.csv
+  delimiter: ','
+
+spb_cultural_objects:
   loader: json_loader
   reader: overpass_api
   url: https://overpass-api.de/api/interpreter
@@ -7,22 +19,12 @@ moscow_cultural_buildings:
   prefix: 'elements.item'
   batch_size: 1000
   data: |-
-    [out:json][timeout:300];
-    area["name"="Москва"]["boundary"="administrative"]["admin_level"="4"]->.searchArea;
+    [out:json][timeout:60];
     (
-      nwr["heritage"](area.searchArea);
-      nwr["heritage:operator"](area.searchArea);
-      nwr["historic"]["building"](area.searchArea);
-      nwr["historic"~"^(monument|memorial|castle|manor|palace|ruins|archaeological_site|fort|city_gate|church|cathedral|monastery)$"](area.searchArea);
-      nwr["tourism"~"^(museum|gallery)$"](area.searchArea);
-      nwr["amenity"~"^(arts_centre|theatre)$"](area.searchArea);
-      nwr["building"~"^(cathedral|chapel|church|monastery|mosque|synagogue|temple|shrine|castle|palace|triumphal_arch)$"](area.searchArea);
-    )->.targets;
-    .targets out body;
-    >;
-    out skel qt;
-
-flights_sample:
-  loader: csv_loader
-  file_path: data/flights_sample.csv
-  delimiter: ','
+      nwr["heritage"](around:5000,59.939,30.316);
+      nwr["historic"~"^(monument|memorial|palace|castle|fort|manor|ruins)$"]["memorial"!="plaque"](around:5000,59.939,30.316);
+      nwr["tourism"~"^(museum|gallery|attraction)$"](around:5000,59.939,30.316);
+      nwr["amenity"~"^(theatre|arts_centre)$"](around:5000,59.939,30.316);
+      nwr["building"~"^(cathedral|church|chapel|monastery|mosque|synagogue|temple|palace)$"](around:5000,59.939,30.316);
+    );
+    out center;
