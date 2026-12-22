@@ -138,19 +138,23 @@ def main() -> None:
         sources = config.keys()
 
     for source in sources:
-        if source not in config:
-            raise PipelineException(f'There is no such source: {source}')
-        if source in tracker:  # overloading
-            raise PipelineException(f'The source was already loaded: {source}')
-        
-        loader = generate_loader(
-            source_config=config[source],
-            table_name=source,
-            schema='raw'
-            )
+        try:
+            if source not in config:
+                raise PipelineException(f'There is no such source: {source}')
+            if source in tracker:  # overloading
+                raise PipelineException(f'The source was already loaded: {source}')
 
-        loader.load(conninfo)
-        tracker.add_data_to_tracker_config(source)
+            loader = generate_loader(
+                source_config=config[source],
+                table_name=source,
+                schema='raw'
+                )
+            loader.load(conninfo)
+            tracker.add_data_to_tracker_config(source)
+
+        except PipelineException as e:
+            print(f'{e} — skipping')
+            continue
 
 if __name__ == '__main__':
     main()
