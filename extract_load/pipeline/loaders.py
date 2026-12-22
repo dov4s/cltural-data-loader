@@ -70,7 +70,7 @@ class CSVFileLoader(Loader):
                 table=sql.Identifier(self.schema, self.table),
                 create_table_cols=create_table_cols,
                 )
-        load_query = sql.SQL("""
+        copy_query = sql.SQL("""
             copy {table} ({copy_cols}) from stdin
             with (format csv, header true, delimiter {delimiter})
             """).format(
@@ -79,17 +79,16 @@ class CSVFileLoader(Loader):
                 delimiter=self.delimiter,
                 )
 
-        return table_query, load_query
-        
+        return table_query, copy_query
+
     def load(self, conninfo: str) -> None:
-        table_query, load_query = self._generate_sql()
-        
+        table_query, copy_query = self._generate_sql()
         try:
             with psycopg.connect(conninfo=conninfo) as conn:
                 with conn.transaction():
                     with conn.cursor() as cur:
                         cur.execute(table_query)
-                        with cur.copy(load_query) as copy:
+                        with cur.copy(copy_query) as copy:
                             with open(self.file_path, 'r') as f:
                                 for line in f:
                                     copy.write(line)
