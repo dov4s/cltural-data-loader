@@ -21,3 +21,8 @@ moscow_cultural_buildings:
     .targets out body;
     >;
     out skel qt;
+
+flights_sample:
+  loader: csv_loader
+  file_path: data/flights_sample.csv
+  delimiter: ','
