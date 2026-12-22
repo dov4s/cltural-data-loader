@@ -70,7 +70,7 @@ class OverpassAPIReader(JSONReader):
             url: str,
             data: str,
             headers: dict | None = None,  # basically user-agent only
-            timeout: tuple = (20, 200),
+            timeout: tuple = (20, 800),
             prefix: str = 'elements.item',
             ) -> None:
         super().__init__(batch_size)
